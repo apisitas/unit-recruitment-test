@@ -3,7 +3,8 @@
 
 <head>
 	<meta charset="UTF-8" />
-	<title>สมัครสมาชิก | บริษัท ยูนิท จำกัด</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>สมัครสมาชิก</title>
 	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 	<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="style.css">
@@ -24,12 +25,12 @@
 			<div class="row">
 				<div>
 					<label>รหัสผ่าน (Password) <span class="required">*</span></label>
-					<input type="password" name="password" placeholder="รหัสผ่าน" required />
-					<ul>
-						<li>มีตัวอักษรพิมพ์ใหญ่</li>
-						<li>มีตัวอักษรพิมพ์เล็ก</li>
-						<li>มีตัวเลข</li>
-						<li>มีจำนวนตัวอักษรและตัวเลขรวมกัน 8 - 20 ตัวอักษร</li>
+					<input type="password" name="password" id="password" placeholder="รหัสผ่าน" required />
+					<ul id="password-rules">
+						<li id="rule-uppercase">มีตัวอักษรพิมพ์ใหญ่</li>
+						<li id="rule-lowercase">มีตัวอักษรพิมพ์เล็ก</li>
+						<li id="rule-number">มีตัวเลข</li>
+						<li id="rule-length">มีจำนวนตัวอักษรและตัวเลขรวมกัน 8 - 20 ตัวอักษร</li>
 					</ul>
 				</div>
 			</div>
@@ -130,7 +131,6 @@
 			</div>
 			<button type="submit">สมัครสมาชิก</button>
 		</form>
-		<div id="message" class="message"></div>
 		<a class="back-link" href="index.html">กลับไปหน้าเข้าสู่ระบบ</a>
 	</div>
 
@@ -138,7 +138,20 @@
 		$('#registerForm').on('submit', async function (e) {
 			e.preventDefault();
 
-			// Collect all form data automatically
+			const passwordInput = this.password.value;
+
+			// --- Password validation ---
+			const hasUpper = /[A-Z]/.test(passwordInput);
+			const hasLower = /[a-z]/.test(passwordInput);
+			const hasNumber = /[0-9]/.test(passwordInput);
+			const hasLength = /^.{8,20}$/.test(passwordInput);
+
+			if (!hasUpper || !hasLower || !hasNumber || !hasLength) {
+				alert('รหัสผ่านไม่ตรงตามเงื่อนไขทั้งหมด');
+				return; // Stop submission
+			}
+
+			// Collect all form data
 			const data = Object.fromEntries(new FormData(this).entries());
 
 			try {
@@ -155,9 +168,8 @@
 				} else {
 					alert('✅ สมัครสมาชิกสำเร็จ! กำลังไปหน้าเข้าสู่ระบบ...');
 					this.reset();
-					// Redirect to login page after 1.5 seconds
 					setTimeout(() => {
-						window.location.href = 'index.html'; // or your login page path
+						window.location.href = 'index.html';
 					}, 1500);
 				}
 			} catch (err) {
@@ -165,7 +177,66 @@
 				alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
 			}
 		});
+
+		// Optional: live password rule feedback
+		const passwordField = document.getElementById('password');
+		passwordField.addEventListener('input', () => {
+			const val = passwordField.value;
+			document.getElementById('rule-uppercase').style.color = /[A-Z]/.test(val) ? 'green' : 'red';
+			document.getElementById('rule-lowercase').style.color = /[a-z]/.test(val) ? 'green' : 'red';
+			document.getElementById('rule-number').style.color = /[0-9]/.test(val) ? 'green' : 'red';
+			document.getElementById('rule-length').style.color = /^.{8,20}$/.test(val) ? 'green' : 'red';
+		});
 	</script>
+	<script>
+		function getRandomString(length) {
+			const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+			let result = '';
+			for (let i = 0; i < length; i++) {
+				result += chars.charAt(Math.floor(Math.random() * chars.length));
+			}
+			return result;
+		}
+
+		function getRandomNumber(length) {
+			let result = '';
+			for (let i = 0; i < length; i++) {
+				result += Math.floor(Math.random() * 10);
+			}
+			return result;
+		}
+
+		function getRandomOption(select) {
+			const options = Array.from(select.options).filter(o => o.value !== '');
+			return options[Math.floor(Math.random() * options.length)].value;
+		}
+
+		function autofillForm() {
+			const form = document.getElementById('registerForm');
+
+			form.username.value = getRandomString(8);
+			form.password.value = 'Aa123456'; // valid example
+			form.userType.value = getRandomOption(form.userType);
+			form.fullName.value = getRandomString(6) + ' ' + getRandomString(6);
+			form.houseNumber.value = getRandomNumber(3);
+			form.moo.value = getRandomNumber(1);
+			form.village.value = getRandomString(5);
+			form.soi.value = getRandomString(5);
+			form.road.value = getRandomString(6);
+			form.subDistrict.value = getRandomString(6);
+			form.district.value = getRandomString(6);
+			form.province.value = getRandomString(6);
+			form.postalCode.value = getRandomNumber(5);
+			form.contactPrefix.value = getRandomOption(form.contactPrefix);
+			form.contactFirstName.value = getRandomString(6);
+			form.contactLastName.value = getRandomString(6);
+			form.referralCode.value = getRandomNumber(3);
+		}
+
+		// Auto-fill on page load
+		// window.addEventListener('DOMContentLoaded', autofillForm);
+	</script>
+
 
 </body>
 

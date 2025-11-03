@@ -92,7 +92,6 @@ app.post('/register', async (req, res) => {
   }
 });
 
-
 // --- LOGIN ---
 app.post('/login', async (req, res) => {
   try {
@@ -130,19 +129,90 @@ app.get('/profile', async (req, res) => {
       select: {
         id: true,
         username: true,
+        idCardNumber: true,
         fullName: true,
+        houseNumber: true,
+        moo: true,
+        village: true,
+        soi: true,
+        road: true,
+        subDistrict: true,
+        district: true,
+        province: true,
+        postalCode: true,
         userType: true,
-        nationalId: true,
-      },
+        contactPrefix: true,
+        contactFirstName: true,
+        contactLastName: true,
+        contactPhone: true,
+        contactEmail: true,
+        referralCode: true,
+        createdAt: true,
+        updatedAt: true
+      }
     });
 
     if (!user) return sendError(res, 404, 'User not found');
+
     res.json(user);
   } catch (error) {
     console.error('Profile error:', error);
     sendError(res, 401, 'Unauthorized');
   }
 });
+
+// --- UPDATE PROFILE (with JWT) ---
+app.patch('/profile', async (req, res) => {
+  try {
+    const auth = req.headers.authorization;
+    if (!auth?.startsWith('Bearer ')) return sendError(res, 401, 'Unauthorized');
+
+    const token = auth.split(' ')[1];
+    const decoded = jwt.verify(token, SECRET);
+    const updates = req.body;
+
+    // Prevent updating username or password via this endpoint
+    delete updates.username;
+    delete updates.password;
+
+    const updatedUser = await prisma.companyUser.update({
+      where: { id: decoded.userId }, // use userId from JWT
+      data: updates,
+      select: {
+        id: true,
+        username: true,
+        idCardNumber: true,
+        fullName: true,
+        houseNumber: true,
+        moo: true,
+        village: true,
+        soi: true,
+        road: true,
+        subDistrict: true,
+        district: true,
+        province: true,
+        postalCode: true,
+        userType: true,
+        contactPrefix: true,
+        contactFirstName: true,
+        contactLastName: true,
+        contactPhone: true,
+        contactEmail: true,
+        referralCode: true,
+        createdAt: true,
+        updatedAt: true
+      }
+    });
+
+    res.json({ message: 'Profile updated successfully', user: updatedUser });
+  } catch (error) {
+    console.error('Update profile error:', error);
+    if (error.name === 'JsonWebTokenError') return sendError(res, 401, 'Invalid token');
+    sendError(res, 500, 'Unable to update profile');
+  }
+});
+
+
 
 // --- 404 handler ---
 app.use((req, res) => sendError(res, 404, 'Not found'));

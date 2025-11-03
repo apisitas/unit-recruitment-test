@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรไฟล์</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1 align="left" style="color: blue; margin-bottom: 1rem;">ข้อมูลบริษัท</h1>
+        <form id="profileForm">
+            <div class="row">
+                <div>
+                    <label>ชื่อ-สกุล/บริษัท <span class="required">*</span></label>
+                    <input type="text" name="fullName" required />
+                </div>
+                <div>
+                    <label>เลขบัตรประชาชน/เลขที่ผู้เสียภาษี <span class="required">*</span></label>
+                    <input type="text" name="idCardNumber" required />
+                </div>
+            </div>
+            <div class="row">
+                <!-- Same row for houseNumber and moo -->
+                <div style="display: flex; gap: 1rem; flex-direction: row;">
+                    <div style="display: flex;flex-direction: column;">
+                        <label>ที่อยู่เลขที่ <span class="required">*</span></label>
+                        <input type="text" name="houseNumber" required style="width: 120px;" />
+                    </div>
+                    <div style="display: flex;flex-direction: column;">
+                        <label>หมู่ <span class="required">*</span></label>
+                        <input type="text" name="moo" required style="width: 80px;" />
+                    </div>
+                </div>
+
+                <!-- Full width field below -->
+                <div>
+                    <label>หมู่บ้าน/อาคาร <span class="required">*</span></label>
+                    <input type="text" name="village" required style="width: 100%;" />
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>ซอย <span class="required">*</span></label>
+                    <input type="text" name="soi" />
+                </div>
+                <div>
+                    <label>ถนน <span class="required">*</span></label>
+                    <input type="text" name="road" />
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>ตำบล/แขวง <span class="required">*</span></label>
+                    <input type="text" name="subDistrict" />
+                </div>
+                <div>
+                    <label>อำเภอ/เขต <span class="required">*</span></label>
+                    <input type="text" name="district" />
+                </div>
+            </div>
+            <div class="row">
+                <div>
+                    <label>จังหวัด <span class="required">*</span></label>
+                    <input type="text" name="province" />
+                </div>
+                <div>
+                    <label>รหัสไปรษณีย์ <span class="required">*</span></label>
+                    <input type="text" name="postalCode" />
+                </div>
+            </div>
+            <button type="submit">อัปเดตโปรไฟล์</button>
+        </form>
+        <div id="message" class="message">xxxx</div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert('กรุณาเข้าสู่ระบบก่อน');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const headers = { 'Authorization': 'Bearer ' + token };
+            const $msg = $('#message').hide(); // start hidden
+
+            // --- Load profile ---
+            async function loadProfile() {
+                try {
+                    const res = await fetch('http://localhost:3000/profile', { headers });
+                    const data = await res.json();
+                    if (!res.ok) throw data;
+
+                    $('#profileForm [name="fullName"]').val(data.fullName || '');
+                    $('#profileForm [name="idCardNumber"]').val(data.idCardNumber || '');
+                    $('#profileForm [name="houseNumber"]').val(data.houseNumber || '');
+                    $('#profileForm [name="moo"]').val(data.moo || '');
+                    $('#profileForm [name="village"]').val(data.village || '');
+                    $('#profileForm [name="soi"]').val(data.soi || '');
+                    $('#profileForm [name="road"]').val(data.road || '');
+                    $('#profileForm [name="subDistrict"]').val(data.subDistrict || '');
+                    $('#profileForm [name="district"]').val(data.district || '');
+                    $('#profileForm [name="province"]').val(data.province || '');
+                    $('#profileForm [name="postalCode"]').val(data.postalCode || '');
+                } catch (err) {
+                    console.error(err);
+                    $msg.removeClass('success').addClass('error')
+                        .text('❌ ' + (err.error || 'ไม่สามารถโหลดโปรไฟล์ได้'))
+                        .fadeIn();
+                }
+            }
+
+            loadProfile();
+
+            // --- Update profile ---
+            $('#profileForm').submit(async function (e) {
+                e.preventDefault();
+                const formData = Object.fromEntries(new FormData(this).entries());
+                $msg.fadeOut();
+
+                try {
+                    const res = await fetch('http://localhost:3000/profile', {
+                        method: 'PATCH',
+                        headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
+                        body: JSON.stringify(formData)
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw data;
+
+                    $msg.removeClass('error').addClass('success')
+                        .text('✅ อัปเดตโปรไฟล์สำเร็จ!')
+                        .fadeIn();
+
+                } catch (err) {
+                    console.error(err);
+                    $msg.removeClass('success').addClass('error')
+                        .text('❌ ' + (err.error || 'ไม่สามารถอัปเดตโปรไฟล์ได้'))
+                        .fadeIn();
+                }
+            });
+
+            // --- Logout ---
+            $('#logoutBtn').click(function () {
+                localStorage.removeItem('token');
+                window.location.href = 'index.html';
+            });
+        });
+    </script>
+
+</body>
+
+</html>

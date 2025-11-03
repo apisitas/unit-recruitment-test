@@ -8,14 +8,12 @@ Simple membership system using Node.js, Express, PostgreSQL, and pure HTML/CSS/J
 - View profile (JWT authentication)
 
 ## Tech Stack
-- Node.js + Express
+- Node.js + Express + Prisma
 - PostgreSQL
 - HTML / CSS / JS / jQuery
 
 ## How to Run
 ```bash
-git clone https://github.com/USERNAME/unit-membership-nodejs.git
-cd unit-membership-nodejs
 npm install
-cp .env.example .env
+npx prisma migrate dev
 npm run dev
