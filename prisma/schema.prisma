@@ -13,10 +13,42 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  username  String   @unique
-  email     String   @unique
-  password  String
+enum ContactPrefix {
+  MR // นาย
+  MRS // นาง
+  MS // นางสาว
+}
+
+enum UserType {
+  NORMAL // บุคคลธรรมดา
+  LEGAL // นิติบุคคล
+}
+
+model CompanyUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  idCardNumber String?  @unique // ✅ can be null
+  password     String
+  userType     UserType // now using enum
+  fullName     String // ชื่อ
+  houseNumber  String // บ้านเลขที่
+  moo          String? // หมู่
+  village      String? // หมู่บ้าน
+  soi          String? // ซอย
+  road         String // ถนน
+  subDistrict  String // ตำบล
+  district     String // อำเภอ
+  province     String // จังหวัด
+  postalCode   String // รหัสไปรษณีย์
+
+  // 🧑‍💼 ข้อมูลผู้ติดต่อ
+  contactPrefix    ContactPrefix? // คำนำหน้าผู้ติดต่อ
+  contactFirstName String // ชื่อผู้ติดต่อ
+  contactLastName  String // สกุลผู้ติดต่อ
+  contactPhone     String? // ✅ can be null
+  contactEmail     String? // ✅ can be null
+  referralCode     String? // โค้ดแนะนำ
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

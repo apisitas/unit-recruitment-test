@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+	<meta charset="UTF-8" />
+	<title>สมัครสมาชิก | บริษัท ยูนิท จำกัด</title>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div class="container">
+		<h1 align="left">สมัครสมาชิก</h1>
+		<small class="trial-text">✔ ทดลองใช้งานฟรี 6 เดือน</small>
+		<hr>
+		<form id="registerForm">
+			<div class="row">
+				<div>
+					<label>บัญชีผู้ใช้ (Username) <span class="required">*</span></label>
+					<input type="text" name="username" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>รหัสผ่าน (Password) <span class="required">*</span></label>
+					<input type="password" name="password" placeholder="รหัสผ่าน" required />
+					<ul>
+						<li>มีตัวอักษรพิมพ์ใหญ่</li>
+						<li>มีตัวอักษรพิมพ์เล็ก</li>
+						<li>มีตัวเลข</li>
+						<li>มีจำนวนตัวอักษรและตัวเลขรวมกัน 8 - 20 ตัวอักษร</li>
+					</ul>
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>ประเภท <span class="required">*</span></label>
+					<select name="userType" required>
+						<option value="">-- กรุณาเลือก --</option>
+						<option value="NORMAL">บุคคลธรรมดา</option>
+						<option value="LEGAL">นิติบุคคล</option>
+					</select>
+				</div>
+				<div></div>
+				<div></div>
+			</div>
+			<div class="row">
+				<div>
+					<label>ชื่อ-สกุล/บริษัท <span class="required">*</span></label>
+					<input type="text" name="fullName" required />
+				</div>
+				<div>
+					<label>ที่อยู่เลขที่ <span class="required">*</span></label>
+					<input type="text" name="houseNumber" required />
+				</div>
+				<div>
+					<label>หมู่ <span class="required">*</span></label>
+					<input type="text" name="moo" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>หมู่บ้าน/อาคาร <span class="required">*</span></label>
+					<input type="text" name="village" required />
+				</div>
+				<div>
+					<label>ซอย <span class="required">*</span></label>
+					<input type="text" name="soi" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>ถนน <span class="required">*</span></label>
+					<input type="text" name="road" required />
+				</div>
+				<div>
+					<label>ตำบล/แขวง <span class="required">*</span></label>
+					<input type="text" name="subDistrict" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>อำเภอ/เขต <span class="required">*</span></label>
+					<input type="text" name="district" required />
+				</div>
+				<div>
+					<label>จังหวัด <span class="required">*</span></label>
+					<input type="text" name="province" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>รหัสไปรษณีย์ <span class="required">*</span></label>
+					<input type="text" name="postalCode" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>คำนำหน้าผู้ติดต่อ <span class="required">*</span></label>
+					<select name="contactPrefix" required>
+						<option value="">-- กรุณาเลือก --</option>
+						<option value="MR">นาย</option>
+						<option value="MRS">นาง</option>
+						<option value="MS">นางสาว</option>
+					</select>
+				</div>
+				<div>
+					<label>ชื่อผู้ติดต่อ <span class="required">*</span></label>
+					<input type="text" name="contactFirstName" required />
+				</div>
+				<div>
+					<label>สกุลผู้ติดต่อ <span class="required">*</span></label>
+					<input type="text" name="contactLastName" required />
+				</div>
+			</div>
+			<div class="row">
+				<div>
+					<label>เบอร์โทรศัพท์</label>
+					<input type="tel" name="contactPhone" disabled />
+				</div>
+				<div>
+					<label>อีเมล</label>
+					<input type="email" name="contactEmail" disabled />
+				</div>
+				<div>
+					<label>โค้ดแนะนำ <span class="required">*</span></label>
+					<input type="text" name="referralCode" required />
+				</div>
+			</div>
+			<button type="submit">สมัครสมาชิก</button>
+		</form>
+		<div id="message" class="message"></div>
+		<a class="back-link" href="index.html">กลับไปหน้าเข้าสู่ระบบ</a>
+	</div>
+
+	<script>
+		$('#registerForm').on('submit', async function (e) {
+			e.preventDefault();
+
+			// Collect all form data automatically
+			const data = Object.fromEntries(new FormData(this).entries());
+
+			try {
+				const res = await fetch('http://localhost:3000/register', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(data),
+				});
+
+				const result = await res.json();
+
+				if (!res.ok) {
+					alert(result.error || 'Registration failed');
+				} else {
+					alert('✅ สมัครสมาชิกสำเร็จ! กำลังไปหน้าเข้าสู่ระบบ...');
+					this.reset();
+					// Redirect to login page after 1.5 seconds
+					setTimeout(() => {
+						window.location.href = 'index.html'; // or your login page path
+					}, 1500);
+				}
+			} catch (err) {
+				console.error('Error:', err);
+				alert('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+			}
+		});
+	</script>
+
+</body>
+
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>เข้าสู่ระบบ</title>
+	<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+	<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+	<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+	<div class="container">
+		<h1>เข้าสู่ระบบ</h1>
+		<p style="margin-top: 0; margin-bottom: 0;"><label>มองเห็นทุกการเคลื่อนไหว ไม่มีสะดุด</label></p>
+		<small class="trial-text">✔ ทดลองใช้งานฟรี 6 เดือน</small>
+		<hr>
+		<form id="loginForm">
+			<div class="row">
+				<div>
+					<label>บัญชีผู้ใช้ (Username) <span class="required">*</span></label>
+					<input type="text" name="username" required />
+				</div>
+			</div>
+
+			<div class="row">
+				<div>
+					<label>รหัสผ่าน (Password) <span class="required">*</span></label>
+					<input type="password" name="password" placeholder="รหัสผ่าน" required />
+				</div>
+			</div>
+
+			<div class="row">
+				<div style="flex-direction: row; justify-content: space-between;">
+					<label style="display: flex; align-items: center; gap: 8px;">
+						<input type="checkbox" id="showPassword" style="width: 20px; height: 20px;" />
+						แสดงรหัสผ่าน
+					</label>
+					<a href="#" class="forgot-link">ลืมรหัสผ่าน?</a>
+				</div>
+
+			</div>
+
+			<button type="submit">เข้าสู่ระบบ</button>
+		</form>
+
+		<div class="message" id="messageBox"></div>
+		<a class="back-link" href="register.html">ไม่มีบัญชี? สมัครสมาชิก</a>
+	</div>
+
+	<script>
+		// Toggle password visibility
+		$('#showPassword').on('change', function () {
+			const passField = $('input[name="password"]');
+			passField.attr('type', this.checked ? 'text' : 'password');
+		});
+
+		// Login form submission
+		$('#loginForm').on('submit', function (e) {
+			e.preventDefault();
+			const $msg = $('#messageBox').fadeOut();
+			const data = Object.fromEntries(new FormData(this).entries());
+
+			fetch('/login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(data)
+			})
+				.then(async res => {
+					const result = await res.json();
+					if (!res.ok) throw result;
+
+					localStorage.setItem('token', result.token);
+					$msg.removeClass('error').addClass('success')
+						.text('✅ เข้าสู่ระบบสำเร็จ! กำลังไปหน้าโปรไฟล์...')
+						.fadeIn();
+
+					setTimeout(() => window.location.href = 'profile.html', 1000);
+				})
+				.catch(err => {
+					const msg = err.error || 'เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบข้อมูล';
+					$msg.removeClass('success').addClass('error')
+						.text('❌ ' + msg)
+						.fadeIn();
+				});
+		});
+	</script>
+</body>
+
+</html>
